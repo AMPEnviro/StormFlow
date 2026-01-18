@@ -1,86 +1,115 @@
-import { useState } from 'react';
-import ProjectHeader from './components/ProjectHeader';
-import MapView from './components/MapView';
-import SoilSelector from './components/SoilSelector';
-import LandUseInput from './components/LandUseInput';
-import StormEventSelector from './components/StormEventSelector';
-import ResultsPanel from './components/ResultsPanel';
-import HydrographChart from './components/HydrographChart';
-import TerrainViewer from './components/TerrainViewer';
-import ExportControls from './components/ExportControls';
+import { useState } from 'react'
+import './App.css'
 
 function App() {
-  const [activeView, setActiveView] = useState<'map' | 'terrain'>('map');
+  const [area, setArea] = useState<string>('10')
+  const [curveNumber, setCurveNumber] = useState<string>('75')
+  const [rainfall, setRainfall] = useState<string>('5')
+  const [runoff, setRunoff] = useState<number | null>(null)
+
+  // Simple TR-55 runoff calculation: Q = (P - 0.2S)^2 / (P + 0.8S)
+  // where S = (1000/CN) - 10
+  const calculateRunoff = () => {
+    const P = parseFloat(rainfall)
+    const CN = parseFloat(curveNumber)
+    const A = parseFloat(area)
+
+    if (isNaN(P) || isNaN(CN) || isNaN(A)) {
+      alert('Please enter valid numbers')
+      return
+    }
+
+    const S = (1000 / CN) - 10
+    let Q = 0
+
+    if (P > 0.2 * S) {
+      Q = Math.pow(P - 0.2 * S, 2) / (P + 0.8 * S)
+    }
+
+    const runoffVolume = Q * A * 43560 / 12 // cubic feet
+    setRunoff(runoffVolume)
+  }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-100">
-      {/* Header */}
-      <ProjectHeader />
+    <div className="app">
+      <header className="header">
+        <h1>🌊 StormFlow</h1>
+        <p>TR-55 Stormwater Runoff Calculator</p>
+      </header>
 
-      {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar - Inputs */}
-        <div className="w-80 bg-gray-50 border-r border-gray-200 overflow-y-auto">
-          <div className="p-4 space-y-4">
-            <StormEventSelector />
-            <SoilSelector />
-            <LandUseInput />
-            <ExportControls />
+      <main className="main">
+        <div className="card">
+          <h2>Input Parameters</h2>
+
+          <div className="input-group">
+            <label>
+              Drainage Area (acres)
+              <input
+                type="number"
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                step="0.1"
+              />
+            </label>
           </div>
+
+          <div className="input-group">
+            <label>
+              Curve Number (CN)
+              <input
+                type="number"
+                value={curveNumber}
+                onChange={(e) => setCurveNumber(e.target.value)}
+                min="1"
+                max="100"
+              />
+            </label>
+            <small>Typical values: 30-40 (forest), 60-75 (residential), 85-95 (urban)</small>
+          </div>
+
+          <div className="input-group">
+            <label>
+              Rainfall Depth (inches)
+              <input
+                type="number"
+                value={rainfall}
+                onChange={(e) => setRainfall(e.target.value)}
+                step="0.1"
+              />
+            </label>
+          </div>
+
+          <button onClick={calculateRunoff} className="calculate-btn">
+            Calculate Runoff
+          </button>
         </div>
 
-        {/* Center - Map/3D View */}
-        <div className="flex-1 flex flex-col">
-          {/* View Toggle */}
-          <div className="bg-white border-b border-gray-200 px-4 py-2 flex gap-2">
-            <button
-              onClick={() => setActiveView('map')}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                activeView === 'map'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }`}
-            >
-              Map View
-            </button>
-            <button
-              onClick={() => setActiveView('terrain')}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                activeView === 'terrain'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }`}
-            >
-              3D Terrain
-            </button>
+        {runoff !== null && (
+          <div className="card results">
+            <h2>Results</h2>
+            <div className="result-item">
+              <span className="result-label">Runoff Volume:</span>
+              <span className="result-value">{runoff.toLocaleString()} ft³</span>
+            </div>
+            <div className="result-item">
+              <span className="result-label">Runoff Volume:</span>
+              <span className="result-value">{(runoff / 7.48).toLocaleString()} gallons</span>
+            </div>
+            <div className="result-item">
+              <span className="result-label">Runoff Depth:</span>
+              <span className="result-value">
+                {((runoff * 12) / (parseFloat(area) * 43560)).toFixed(2)} inches
+              </span>
+            </div>
           </div>
+        )}
+      </main>
 
-          {/* Active View */}
-          <div className="flex-1 relative">
-            {activeView === 'map' ? <MapView /> : <TerrainViewer />}
-          </div>
-        </div>
-
-        {/* Right Sidebar - Results */}
-        <div className="w-96 bg-gray-50 border-l border-gray-200 overflow-y-auto">
-          <div className="p-4 space-y-4">
-            <ResultsPanel />
-            <HydrographChart />
-          </div>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="bg-gray-800 text-gray-300 text-center py-2 text-sm">
-        <p>
-          StormFlow - TR-55 Stormwater Calculator |{' '}
-          <span className="text-gray-400">
-            For professional engineering use only
-          </span>
-        </p>
-      </div>
+      <footer className="footer">
+        <p>Based on NRCS TR-55 Urban Hydrology for Small Watersheds</p>
+      </footer>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
