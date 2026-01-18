@@ -1,83 +1,49 @@
 import { useState } from 'react';
-import ProjectHeader from './components/ProjectHeader';
-import MapView from './components/MapView';
-import SoilSelector from './components/SoilSelector';
-import LandUseInput from './components/LandUseInput';
-import StormEventSelector from './components/StormEventSelector';
-import ResultsPanel from './components/ResultsPanel';
-import HydrographChart from './components/HydrographChart';
-import TerrainViewer from './components/TerrainViewer';
-import ExportControls from './components/ExportControls';
 
 function App() {
-  const [activeView, setActiveView] = useState<'map' | 'terrain'>('map');
+  const [count, setCount] = useState(0);
+  const [message, setMessage] = useState('Welcome!');
+
+  const handleClick = () => {
+    setCount(count + 1);
+    setMessage(`You clicked ${count + 1} time${count + 1 === 1 ? '' : 's'}!`);
+  };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-100">
-      {/* Header */}
-      <ProjectHeader />
+    <div className="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center p-4">
+      <div className="bg-white rounded-lg shadow-2xl p-8 max-w-md w-full">
+        <h1 className="text-4xl font-bold text-gray-800 mb-4 text-center">
+          Hello World! 🎉
+        </h1>
 
-      {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar - Inputs */}
-        <div className="w-80 bg-gray-50 border-r border-gray-200 overflow-y-auto">
-          <div className="p-4 space-y-4">
-            <StormEventSelector />
-            <SoilSelector />
-            <LandUseInput />
-            <ExportControls />
-          </div>
-        </div>
-
-        {/* Center - Map/3D View */}
-        <div className="flex-1 flex flex-col">
-          {/* View Toggle */}
-          <div className="bg-white border-b border-gray-200 px-4 py-2 flex gap-2">
-            <button
-              onClick={() => setActiveView('map')}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                activeView === 'map'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }`}
-            >
-              Map View
-            </button>
-            <button
-              onClick={() => setActiveView('terrain')}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                activeView === 'terrain'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }`}
-            >
-              3D Terrain
-            </button>
-          </div>
-
-          {/* Active View */}
-          <div className="flex-1 relative">
-            {activeView === 'map' ? <MapView /> : <TerrainViewer />}
-          </div>
-        </div>
-
-        {/* Right Sidebar - Results */}
-        <div className="w-96 bg-gray-50 border-l border-gray-200 overflow-y-auto">
-          <div className="p-4 space-y-4">
-            <ResultsPanel />
-            <HydrographChart />
-          </div>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="bg-gray-800 text-gray-300 text-center py-2 text-sm">
-        <p>
-          StormFlow - TR-55 Stormwater Calculator |{' '}
-          <span className="text-gray-400">
-            For professional engineering use only
-          </span>
+        <p className="text-gray-600 text-center mb-6">
+          This is StormFlow - deployed successfully on Vercel!
         </p>
+
+        <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-6 mb-6">
+          <p className="text-2xl font-semibold text-blue-800 text-center mb-2">
+            {message}
+          </p>
+          <p className="text-6xl font-bold text-blue-600 text-center">
+            {count}
+          </p>
+        </div>
+
+        <button
+          onClick={handleClick}
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200 transform hover:scale-105"
+        >
+          Click Me!
+        </button>
+
+        <div className="mt-6 pt-6 border-t border-gray-200">
+          <p className="text-sm text-gray-500 text-center">
+            ✅ React is working<br />
+            ✅ Tailwind CSS is working<br />
+            ✅ Vercel deployment is working<br />
+            ✅ You've got this! 💪
+          </p>
+        </div>
       </div>
     </div>
   );
